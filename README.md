@@ -14,10 +14,12 @@
 
 ## 📥 下载与安装
 
-| 版本 | 文件名 | 说明 |
-| --- | --- | --- |
-| 安装版 | `奏折_v2.1.0_x64_Setup.exe` | 可选择安装路径，自动创建桌面与开始菜单快捷方式，**支持自动更新** |
-| 绿色版 | `奏折_v2.1.0_x64_Portable.exe` | 单文件免安装，双击即用，不写入系统；不参与自动更新 |
+| 版本 | Releases 资产名 | 本地构建文件名 | 说明 |
+| --- | --- | --- | --- |
+| 安装版 | `v2.1.0_x64_Setup.exe` | `奏折_v2.1.0_x64_Setup.exe` | 可选择安装路径，自动创建桌面与开始菜单快捷方式，**支持自动更新** |
+| 绿色版 | `v2.1.0_x64_Portable.exe` | `奏折_v2.1.0_x64_Portable.exe` | 单文件免安装，双击即用，不写入系统；不参与自动更新 |
+
+> GitHub 会强制删除 Release 资产名中的非 ASCII 字符，因此中文文件名只保留在本地构建产物中；线上资产名与 `latest.yml` 中的下载地址统一使用 ASCII 名，自动更新不受影响。
 
 两个版本都在 [GitHub Releases 最新版](https://github.com/Zjiahuang/imperial-notes/releases/latest) 下载。也可以打开下载引导页：<https://zjiahuang.github.io/imperial-notes/>。
 

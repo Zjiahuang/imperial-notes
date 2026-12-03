@@ -39,7 +39,8 @@
       {
         "provider": "github",
         "owner": "Zjiahuang",
-        "repo": "imperial-notes"
+        "repo": "imperial-notes",
+        "releaseType": "release"
       }
     ],
     "win": {
