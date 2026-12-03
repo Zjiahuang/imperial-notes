@@ -1,0 +1,287 @@
+/* ==========================================================================
+   今日奏折（迷你窗）
+   ========================================================================== */
+html, body.mini-body {
+  background: transparent;
+  overflow: hidden;
+}
+
+body.mini-body::before { display: none; }
+
+.mini {
+  position: absolute;
+  /* 留一圈透明抓取边：缩放手柄放在这圈里，不会压住卡片内的按钮 */
+  inset: 7px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 13px;
+  /* 不要外阴影：透明窗口上的大模糊阴影开销很大，缩放时会明显掉帧 */
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  overflow: hidden;
+  /* 缩放时把布局/绘制限制在自身，避免整窗重排 */
+  contain: layout paint;
+}
+
+.mini-head {
+  flex: 0 0 auto;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+  -webkit-app-region: drag;
+}
+
+.mini-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.mini-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-count b { color: var(--accent); font-weight: 700; }
+
+.mini-tools {
+  display: flex;
+  gap: 1px;
+  -webkit-app-region: no-drag;
+}
+
+.mini-tools button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.mini-tools button:hover { background: var(--hover); color: var(--ink); }
+.mini-tools button:last-child:hover { background: #e5484d; color: #fff; }
+
+/* 置顶按钮：置顶时高亮 + 图钉实心 */
+.mini-tools .pin-btn.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mini-tools .pin-btn.on:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
+}
+
+.mini-tools .pin-btn.on svg path { fill: currentColor; fill-opacity: .18; }
+
+.mini-progress {
+  flex: 0 0 auto;
+  height: 3px;
+  margin: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.mini-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transition: width .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+.mini-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mini-list::-webkit-scrollbar { width: 5px; }
+.mini-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 3px;
+}
+
+.mini-list .task {
+  padding: 7px 4px;
+  gap: 8px;
+}
+
+.mini-list .task-text { font-size: 12.8px; }
+.mini-list .check,
+.mini-list .check svg { width: 20px; height: 20px; }
+
+.mini-list .task.done-sep { margin-top: 4px; }
+
+.mini-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--ink-3);
+  padding-bottom: 10px;
+}
+
+.mini-empty p { margin: 0; font-size: 12px; color: var(--ink-2); }
+.mini-empty span { font-size: 10.5px; opacity: .85; }
+
+.mini-add {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+  padding: 8px 9px 9px;
+  border-top: 1px solid var(--line);
+}
+
+.mini-add .cat-pick,
+.mini-add .add-btn,
+.mini-add input {
+  height: 32px;
+  border-radius: 10px;
+}
+
+.mini-add .cat-pick { width: 32px; }
+.mini-add .add-btn { width: 32px; }
+.mini-add .cat-dot { width: 10px; height: 10px; }
+
+.mini-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+  user-select: text;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.mini-add input::placeholder { color: var(--ink-3); }
+
+.mini-add input:focus {
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.mini-add .cat-menu {
+  left: 9px;
+  top: auto;
+  bottom: 46px;
+}
+
+/* 迷你窗 toast 位置更靠上，避免遮挡输入框 */
+.mini .toasts {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+}
+
+.mini .toast {
+  font-size: 11px;
+  padding: 7px 11px;
+  max-width: 270px;
+}
+
+/* --------------------------------------------------------------------------
+   尺寸手柄（自绘）：透明无边框窗口原生边缘拖拽不稳，统一由渲染层接管
+   手柄贴窗口最外缘（fixed），落在卡片外的透明留白里，不遮挡卡片内容
+   -------------------------------------------------------------------------- */
+.rs {
+  position: fixed;
+  z-index: 30;
+  -webkit-app-region: no-drag;
+  touch-action: none;
+}
+
+/* 边 */
+.rs-n, .rs-s {
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+.rs-n { top: 0; }
+.rs-s { bottom: 0; }
+
+.rs-w, .rs-e {
+  top: 12px;
+  bottom: 12px;
+  width: 7px;
+  cursor: ew-resize;
+}
+.rs-w { left: 0; }
+.rs-e { right: 0; }
+
+/* 角 */
+.rs-nw, .rs-ne, .rs-sw, .rs-se {
+  width: 14px;
+  height: 14px;
+}
+.rs-nw { top: 0; left: 0; cursor: nwse-resize; }
+.rs-se { bottom: 0; right: 0; cursor: nwse-resize; }
+.rs-ne { top: 0; right: 0; cursor: nesw-resize; }
+.rs-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+
+body.is-resizing { cursor: inherit; }
+body.is-resizing * { user-select: none !important; }
+
+/* --------------------------------------------------------------------------
+   尺寸自适应
+   -------------------------------------------------------------------------- */
+/* 最小尺寸（约 280x320）：压缩留白，保证列表可滚动、输入框完整可见 */
+@media (max-height: 400px) {
+  .mini-head { height: 34px; padding-left: 11px; }
+  .mini-tools button { width: 22px; height: 22px; }
+  .mini-progress { margin: 0 11px; }
+  .mini-list { padding: 4px 6px; }
+  .mini-list .task { padding: 5px 4px; }
+  .mini-list .task-text { font-size: 12.2px; }
+  .mini-add { padding: 6px 8px 7px; }
+  .mini-add .cat-pick,
+  .mini-add .add-btn,
+  .mini-add input { height: 30px; }
+  .mini .toasts { bottom: 46px; }
+  .mini-empty svg { width: 40px; height: 40px; }
+  .mini-empty span { display: none; }
+}
+
+/* 窄尺寸（约 280 宽）：收紧左右留白，长文本靠省略号 */
+@media (max-width: 330px) {
+  .mini-head { padding: 0 6px 0 11px; }
+  .mini-add { gap: 4px; }
+  .mini-add .cat-pick { width: 30px; }
+  .mini .toast { max-width: 220px; }
+}
+
+/* 大尺寸（≥440 宽）：行高与字号略放大，避免空旷 */
+@media (min-width: 440px) {
+  .mini-list .task { padding: 8px 6px; }
+  .mini-list .task-text { font-size: 13.4px; }
+  .mini-add input { font-size: 13px; }
+}

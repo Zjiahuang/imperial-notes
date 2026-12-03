@@ -1,0 +1,75 @@
+{
+  "name": "zouzhe",
+  "productName": "奏折",
+  "version": "2.1.0",
+  "description": "奏折 - 每日待批事项与批阅进度",
+  "main": "main.js",
+  "author": "NotePad",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "icon": "node tools/make-icon.js",
+    "dist": "electron-builder --win",
+    "pack": "electron-builder --win --dir",
+    "build": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.zouzhe.daily",
+    "productName": "奏折",
+    "artifactBuildCompleted": "./tools/fix-artifact-name.js",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Zjiahuang",
+        "repo": "imperial-notes"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "奏折",
+      "artifactName": "奏折_v${version}_${arch}_Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "奏折_v${version}_${arch}_Portable.${ext}"
+    }
+  }
+}

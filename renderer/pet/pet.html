@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-accent="royal" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' file:;" />
+  <title>和大人</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="pet.css" />
+</head>
+<body>
+  <!-- 气泡台词 -->
+  <div class="bubble" id="bubble" hidden>
+    <img class="bubble-face" id="bubbleFace" src="expressions/01-招牌笑.png" alt="" />
+    <span class="bubble-text" id="bubbleText"></span>
+  </div>
+
+  <!-- 角色本体：固定 278x306 画布，靠 transform: scale() 缩放，图不重采样 -->
+  <div class="stage" id="stage">
+    <div class="mirror" id="mirror">
+      <img class="anim" id="anim" alt="和大人" draggable="false" />
+    </div>
+  </div>
+
+  <script src="animations/layout.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

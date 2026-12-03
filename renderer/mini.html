@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-accent="royal" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>今日奏折</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="mini.css" />
+</head>
+<body class="mini-body">
+  <div class="mini">
+
+    <header class="mini-head">
+      <div class="mini-title">
+        <span class="mini-day">今日奏折</span>
+        <span class="mini-count">已批 <b id="mDone">0</b>/<span id="mTotal">0</span></span>
+      </div>
+      <div class="mini-tools">
+        <button id="pinBtn" class="pin-btn" type="button" title="置顶小窗" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+            <path d="M9.6 3.6h4.8l-.7 5.1 3 2.6v1.6H7.3v-1.6l3-2.6-.7-5.1z"
+                  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M12 13.5v6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="zoomBtn" type="button" title="放大 / 缩小">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" class="ico-zoom">
+            <rect x="3.2" y="4.6" width="17.6" height="14.8" rx="3.2"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 9.6v4.8M9.6 12h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" class="ico-zoom-out" hidden>
+            <rect x="3.2" y="4.6" width="17.6" height="14.8" rx="3.2"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M9.6 12h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="expandBtn" type="button" title="展示主窗口">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+            <path d="M9 5.5H5.5V9M15 5.5h3.5V9M9 18.5H5.5V15M15 18.5h3.5V15"
+                  fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button id="hideBtn" type="button" title="隐藏 (Esc)">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+            <path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="mini-progress"><i id="mBar"></i></div>
+
+    <ul class="mini-list" id="miniList"></ul>
+
+    <div class="mini-empty" id="miniEmpty" hidden>
+      <svg viewBox="0 0 72 72" width="52" height="52" aria-hidden="true">
+        <rect x="16" y="11" width="40" height="50" rx="8" fill="none" stroke="currentColor"
+              stroke-opacity=".25" stroke-width="2" />
+        <path d="M25 27h22M25 36h22M25 45h14" stroke="currentColor" stroke-opacity=".2"
+              stroke-width="2.6" stroke-linecap="round" />
+      </svg>
+      <p>今日暂无奏折</p>
+      <span>下面写一份要批的折子</span>
+    </div>
+
+    <form class="mini-add" id="miniForm" autocomplete="off">
+      <button type="button" class="cat-pick" id="mCatPick" title="选择分类">
+        <span class="cat-dot" id="mCatDot"></span>
+      </button>
+      <input id="mInput" type="text" maxlength="120" placeholder="写下今日要批的折子…" spellcheck="false" />
+      <button class="add-btn" type="submit" title="添一份折子">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="cat-menu" id="mCatMenu" hidden></div>
+    </form>
+
+    <div class="toasts" id="toasts"></div>
+  </div>
+
+  <!-- 自绘尺寸手柄：透明无边框窗口靠原生边缘拖拽不稳定，改由渲染层接管
+       放在 .mini 之外，贴窗口最外缘，不遮挡卡片内的按钮 -->
+  <div class="rs rs-n" data-dir="n"></div>
+  <div class="rs rs-s" data-dir="s"></div>
+  <div class="rs rs-w" data-dir="w"></div>
+  <div class="rs rs-e" data-dir="e"></div>
+  <div class="rs rs-nw" data-dir="nw"></div>
+  <div class="rs rs-ne" data-dir="ne"></div>
+  <div class="rs rs-sw" data-dir="sw"></div>
+  <div class="rs rs-se" data-dir="se"></div>
+
+  <script src="shared.js"></script>
+  <script src="mini.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* ---------------------------------------------------------------------------
+   和大人桌宠 · 透明窗口
+   整窗透明，只有角色本体（和气泡）看得见；鼠标是否穿透由 pet.js 做命中测试后
+   通知主进程 setIgnoreMouseEvents，所以留白区不会挡住下面的软件。
+   -------------------------------------------------------------------------- */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+/* pet.html 复用了主窗的 styles.css 拿主题变量，但它给 body 铺了两层 radial-gradient
+   （右上 accent 10%、左下绿 7%）。桌宠窗口必须整窗透明，否则角色周围会有一层
+   灰蒙蒙的蒙层，所以这里直接掐掉。 */
+html body {
+  background: transparent !important;
+}
+
+body::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* 角色舞台：逻辑尺寸固定为原项目画布 278x306，缩放只动 transform */
+.stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 278px;
+  height: 306px;
+  margin-left: -139px;
+  transform-origin: 50% 100%;
+  transform: translateZ(0) scale(var(--pet-scale, 1));
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.mirror {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.mirror.flip {
+  transform: scaleX(-1);
+}
+
+/* 帧图按 layout.json 给的 left/top/width/height 摆放 */
+.anim {
+  position: absolute;
+  display: block;
+  /* 必须能成为鼠标事件的目标：整窗穿透由主进程 setIgnoreMouseEvents 控制，
+     这里若设成 none，真实鼠标按下会落到 body，角色永远收不到 pointerdown */
+  pointer-events: auto;
+  cursor: grab;
+  image-rendering: auto;
+}
+
+body.grabbing .anim {
+  cursor: grabbing;
+}
+
+body.grabbing .stage {
+  cursor: grabbing;
+}
+
+body.hover .stage {
+  cursor: grab;
+}
+
+/* ---------------- 气泡 ---------------- */
+.bubble {
+  position: absolute;
+  left: 50%;
+  /* 角色顶到屏幕最上时，窗口会探出屏幕上沿，气泡按 --bubble-drop 往下挪，保证台词看得见 */
+  bottom: max(10px, calc(var(--bubble-bottom, 271px) - var(--bubble-drop, 0px)));
+  transform: translateX(-50%) translateY(6px);
+  max-width: min(260px, calc(100% - 12px));
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 13px 9px 10px;
+  background: var(--card, #fffdfa);
+  color: var(--ink, #2e2b28);
+  border-radius: 14px;
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--ink, #2e2b28) 16%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ink, #2e2b28) 8%, transparent);
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: .2px;
+  opacity: 0;
+  transition: opacity .22s ease, transform .22s cubic-bezier(.2, .8, .3, 1);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  /* 显示时才接收点击（点气泡等同点角色），隐藏时保持穿透 */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 小尖角指向角色 */
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--card, #fffdfa);
+  border-right: 1px solid color-mix(in srgb, var(--ink, #2e2b28) 8%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink, #2e2b28) 8%, transparent);
+  transform: rotate(45deg);
+  border-bottom-right-radius: 3px;
+}
+
+.bubble-face {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink, #2e2b28) 10%, transparent);
+  background: #f3efe8;
+}
+
+.bubble-text {
+  word-break: break-word;
+}
+
+/* ---------------- 被拎起 / 落地 / 晃动 ---------------- */
+.mirror.lifted {
+  animation: petLift .26s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+
+@keyframes petLift {
+  0% { transform: translateY(0) rotate(0deg); }
+  55% { transform: translateY(-9px) rotate(-2deg); }
+  100% { transform: translateY(-5px) rotate(-1.5deg); }
+}
+
+.mirror.landing {
+  animation: petLanding .34s cubic-bezier(.2, .8, .3, 1);
+}
+
+@keyframes petLanding {
+  0% { transform: translateY(-5px) scaleY(1.02); }
+  45% { transform: translateY(0) scaleY(.94) scaleX(1.03); }
+  75% { transform: translateY(0) scaleY(1.015); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.mirror.shake {
+  animation: petShake .4s cubic-bezier(.2, .8, .3, 1);
+}
+
+@keyframes petShake {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(-3deg) translateY(-2px); }
+  48% { transform: rotate(3deg) translateY(-1px); }
+  74% { transform: rotate(-1.4deg); }
+  100% { transform: rotate(0deg); }
+}

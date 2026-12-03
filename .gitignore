@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+
+# 构建产物（ release、release2…release18 等）
+release*/
+
+# 本地预览与截图
+preview/
+
+# 安装副本备份
+_backup-*/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-accent="royal" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>奏折</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- 标题栏 -->
+    <header class="titlebar">
+      <div class="tb-left">
+        <span class="logo"><img src="logo.png" alt="奏折" /></span>
+        <span class="tb-title">奏折</span>
+      </div>
+      <div class="tb-actions">
+        <button id="miniBtn" class="tb-btn" type="button" title="今日奏折（小窗）">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6" fill="none"
+                  stroke="currentColor" stroke-width="1.6" />
+            <rect x="12.2" y="11.4" width="5.6" height="5.6" rx="1.4" fill="currentColor" opacity=".85" />
+          </svg>
+        </button>
+        <button id="searchBtn" class="tb-btn" type="button" title="检索奏折 (Ctrl+F)">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="5.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15 15l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="statsBtn" class="tb-btn" type="button" title="批阅统计">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path d="M5 19V11M12 19V5M19 19v-5" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="settingsBtn" class="tb-btn" type="button" title="设置">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M12 3.6v2.2M12 18.2v2.2M20.4 12h-2.2M5.8 12H3.6M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6"
+                  fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="pinBtn" class="tb-btn" type="button" title="窗口置顶">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M9.4 3.6h5.2l-.8 5 3 3v1.6H7.2V11.6l3-3-.8-5Z" fill="none" stroke="currentColor"
+                  stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M12 13.2v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="minBtn" class="tb-btn" type="button" title="最小化">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="closeBtn" class="tb-btn close" type="button" title="收进托盘">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主视图 -->
+    <main class="main" id="mainView">
+      <section class="cal-card">
+        <div class="cal-head">
+          <button id="prevMonth" class="cal-nav" type="button" title="上个月">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <span id="calTitle" class="cal-title">2026年12月</span>
+          <button id="nextMonth" class="cal-nav" type="button" title="下个月">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button id="todayBtn" class="today-btn" type="button">回到今天</button>
+        </div>
+        <div class="weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span>
+          <span class="we">六</span><span class="we">日</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </section>
+
+      <div class="filter-row">
+        <div class="filters" id="filterChips"></div>
+      </div>
+
+      <section class="day-panel">
+        <div class="day-head">
+          <div class="day-title-wrap">
+            <h1 id="dayTitle" class="day-title">12月3日</h1>
+            <span id="dayWeek" class="chip">周四</span>
+            <span id="todayChip" class="chip accent">今日奏折</span>
+          </div>
+          <div class="day-count"><span class="dc-label">今日已批</span><strong id="dayDone">0</strong><span class="sep">/</span><span id="dayTotal">0</span></div>
+        </div>
+
+        <div class="progress"><i id="dayBar"></i></div>
+
+        <form id="addForm" class="add-row" autocomplete="off">
+          <button type="button" class="cat-pick" id="catPick" title="选择分类">
+            <span class="cat-dot" id="catPickDot"></span>
+          </button>
+          <input id="newTask" type="text" maxlength="120" placeholder="写下今日要批的折子…" spellcheck="false" />
+          <button class="add-btn" type="submit" title="添一份折子">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="cat-menu" id="catMenu" hidden></div>
+        </form>
+
+        <div class="list-wrap">
+          <div class="task-scroll" id="taskScroll"></div>
+          <div id="empty" class="empty" hidden>
+            <svg viewBox="0 0 96 96" width="68" height="68" aria-hidden="true">
+              <rect x="20" y="14" width="56" height="68" rx="10" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2" />
+              <path d="M32 34h32M32 46h32M32 58h20" stroke="currentColor" stroke-opacity=".18" stroke-width="3" stroke-linecap="round" />
+              <circle cx="70" cy="72" r="14" fill="currentColor" fill-opacity=".12" />
+              <path d="M70 66v12M64 72h12" stroke="currentColor" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+            <p>今日暂无奏折，写一份吧</p>
+            <span>在上面输入框写下今日第一份折子</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="total">
+        <span>累计批阅</span>
+        <div class="tp-bar"><i id="totalBar"></i></div>
+        <span class="tp-text" id="totalText">0%</span>
+      </div>
+      <span class="foot-hint">Ctrl+Shift+N 随时唤起</span>
+    </footer>
+
+    <!-- 搜索面板 -->
+    <section class="pane" id="searchPane" aria-hidden="true">
+      <div class="pane-head">
+        <button class="back-btn" type="button" data-close="searchPane" title="返回">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <input id="searchInput" class="search-input" type="text" placeholder="检索奏折…" spellcheck="false" />
+      </div>
+      <div class="pane-body" id="searchResults"></div>
+    </section>
+
+    <!-- 统计面板 -->
+    <section class="pane" id="statsPane" aria-hidden="true">
+      <div class="pane-head">
+        <button class="back-btn" type="button" data-close="statsPane" title="返回">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <h2 class="pane-title">批阅统计</h2>
+      </div>
+      <div class="pane-body" id="statsBody"></div>
+    </section>
+
+    <!-- 设置面板 -->
+    <section class="pane" id="settingsPane" aria-hidden="true">
+      <div class="pane-head">
+        <button class="back-btn" type="button" data-close="settingsPane" title="返回">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <h2 class="pane-title">设置</h2>
+      </div>
+      <div class="pane-body">
+
+        <div class="set-group">
+          <div class="set-label">主题色</div>
+          <div class="swatches" id="accentSwatches">
+            <button class="swatch" type="button" data-accent="royal" style="--c:#e60012" title="朱红（默认）"></button>
+            <button class="swatch" type="button" data-accent="amber" style="--c:#d9a520" title="明黄"></button>
+            <button class="swatch" type="button" data-accent="blue" style="--c:#3f7ac4" title="蓝"></button>
+            <button class="swatch" type="button" data-accent="green" style="--c:#4f9d6d" title="绿"></button>
+            <button class="swatch" type="button" data-accent="purple" style="--c:#8b6bc4" title="紫"></button>
+            <button class="swatch" type="button" data-accent="pink" style="--c:#c95f8a" title="粉"></button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">外观模式</div>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-mode="system">跟随系统</button>
+            <button type="button" data-mode="light">浅色</button>
+            <button type="button" data-mode="dark">深色</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">开机自动启动</div><div class="set-row-sub">系统登录后自动打开奏折</div></div>
+            <label class="switch"><input id="autoLaunch" type="checkbox" /><span class="track"><span class="thumb"></span></span></label>
+          </div>
+          <div class="set-hint">开启后，开机将在后台静默运行，仅显示快速小窗和和大人形象，不打扰您的桌面。</div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">窗口置顶</div><div class="set-row-sub">始终显示在其他窗口上方</div></div>
+            <label class="switch"><input id="alwaysTop" type="checkbox" /><span class="track"><span class="thumb"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">迷你窗失焦自动隐藏</div><div class="set-row-sub">点到别的窗口时自动收起小窗</div></div>
+            <label class="switch"><input id="miniBlurHide" type="checkbox" /><span class="track"><span class="thumb"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">迷你窗尺寸与位置</div><div class="set-row-sub">拖小窗边缘可缩放，右上角按钮切换档位</div></div>
+            <button class="mini-btn" id="resetMiniBtn" type="button">重置</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label-row">
+            <div class="set-label">和大人</div>
+            <button class="mini-btn" id="petToggleBtn" type="button">唤出</button>
+          </div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">形象大小</div><div class="set-row-sub"><span id="petScaleText">100%</span></div></div>
+            <div class="seg pet-presets" id="petPresets">
+              <button type="button" data-scale="0.7">小</button>
+              <button type="button" data-scale="1">中</button>
+              <button type="button" data-scale="1.3">大</button>
+            </div>
+          </div>
+          <input class="range" id="petScaleRange" type="range" min="50" max="150" step="5" value="100" />
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">形象置顶</div><div class="set-row-sub">让和大人浮在其他窗口上方</div></div>
+            <label class="switch"><input id="petPinned" type="checkbox" /><span class="track"><span class="thumb"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">气泡台词</div><div class="set-row-sub">添加、批阅时冒出台词</div></div>
+            <label class="switch"><input id="petBubble" type="checkbox" /><span class="track"><span class="thumb"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">位置</div><div class="set-row-sub">拖不动了就让他回右下角</div></div>
+            <button class="mini-btn" id="petResetBtn" type="button">回右下角</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label-row">
+            <div class="set-label">分类</div>
+            <button class="mini-btn" id="addCatBtn" type="button">+ 新建</button>
+          </div>
+          <div class="cat-list" id="catList"></div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">数据</div>
+          <div class="btn-grid">
+            <button class="btn ghost" id="exportCsv" type="button">导出 CSV</button>
+            <button class="btn ghost" id="exportJson" type="button">导出 JSON</button>
+            <button class="btn ghost" id="importJson" type="button">导入 JSON</button>
+            <button class="btn ghost" id="openBackup" type="button">备份文件夹</button>
+          </div>
+          <p class="set-note" id="backupNote">每天启动自动备份，保留最近 7 份。</p>
+        </div>
+
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-row-main"><div class="set-row-title">关于</div><div class="set-row-sub" id="aboutLine">奏折 v2.1.0</div></div>
+            <button class="btn ghost" id="checkUpdateBtn" type="button">检查更新</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 弹层 -->
+    <div class="mask" id="mask" hidden></div>
+
+    <div class="modal" id="catModal" hidden>
+      <div class="modal-card">
+        <h3 id="catModalTitle">新建分类</h3>
+        <input id="catName" class="text-input" type="text" maxlength="12" placeholder="分类名称，如：工作" />
+        <div class="swatches" id="catSwatches"></div>
+        <div class="modal-actions">
+          <button class="btn ghost danger" id="catDelete" type="button">删除</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="catCancel" type="button">取消</button>
+          <button class="btn primary" id="catSave" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="confirmModal" hidden>
+      <div class="modal-card">
+        <h3 id="confirmTitle">确认</h3>
+        <p class="modal-desc" id="confirmDesc"></p>
+        <div class="modal-actions">
+          <span class="spacer"></span>
+          <button class="btn ghost" id="confirmNo" type="button">取消</button>
+          <button class="btn ghost" id="confirmAlt" type="button" hidden>合并</button>
+          <button class="btn primary" id="confirmYes" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="onboarding" hidden>
+      <div class="modal-card onboard">
+        <div class="onboard-logo"><img src="logo.png" alt="奏折" /></div>
+        <h3>欢迎使用奏折</h3>
+        <ul class="onboard-list">
+          <li>每日写下待批事项，完成即「批阅」，进度一目了然</li>
+          <li><b>回车</b>添一份折子，<b>双击</b>文字可修改</li>
+          <li>点左侧圆圈批阅，折子会自动归档到底部</li>
+          <li>按住折子上下拖动可调整次序</li>
+          <li>顶部可切换分类、检索奏折与查看批阅统计</li>
+          <li><b>Ctrl+Shift+N</b> 在任何地方唤起奏折</li>
+        </ul>
+        <button class="btn primary wide" id="onboardOk" type="button">开始批阅</button>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
